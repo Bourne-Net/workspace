@@ -1,0 +1,3 @@
+[submodule "Bourne"]
+	path = Bourne
+	url = git@github.com:Bourne-Net/Bourne.git
