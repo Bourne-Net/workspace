@@ -1,3 +1,6 @@
 [submodule "Bourne"]
 	path = Bourne
 	url = git@github.com:Bourne-Net/Bourne.git
+[submodule "project/lsquic"]
+	path = project/lsquic
+	url = git@github.com:Bourne-Net/lsquic.git
