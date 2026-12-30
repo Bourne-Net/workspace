@@ -89,12 +89,16 @@ sync_repo() {
 cd "$ROOT"
 
 # Commit and push nested repositories first so the parent can record new SHAs.
+# foreach --recursive prints $sm_path relative to each submodule's own superproject,
+# so use $toplevel/$sm_path and walk deepest repositories first.
 if [[ -f .gitmodules ]]; then
-  while read -r path; do
-    [[ -n "$path" ]] || continue
-    [[ -d "$path/.git" || -f "$path/.git" ]] || die "submodule not checked out: $path"
-    sync_repo "$ROOT/$path"
-  done < <(git submodule foreach --quiet --recursive 'echo "$sm_path"')
+  mapfile -t SUB_REPOS < <(git submodule foreach --quiet --recursive 'echo "$toplevel/$sm_path"')
+  for ((i = ${#SUB_REPOS[@]} - 1; i >= 0; i--)); do
+    repo="${SUB_REPOS[$i]}"
+    [[ -n "$repo" ]] || continue
+    [[ -d "$repo/.git" || -f "$repo/.git" ]] || die "submodule not checked out: $repo"
+    sync_repo "$repo"
+  done
 fi
 
 sync_repo "$ROOT"
